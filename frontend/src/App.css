@@ -1,34 +1,125 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* App specific styles */
+
+/* Masonry grid for gallery */
+.masonry-grid {
+    columns: 1;
+    column-gap: 1.5rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
+@media (min-width: 768px) {
+    .masonry-grid {
+        columns: 2;
     }
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
+@media (min-width: 1024px) {
+    .masonry-grid {
+        columns: 3;
+    }
+}
+
+.masonry-item {
+    break-inside: avoid;
+    margin-bottom: 1.5rem;
+}
+
+/* Image card hover effects */
+.image-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.image-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -15px rgba(46, 79, 79, 0.15);
+}
+
+/* Generator input styling */
+.generator-input {
+    border: none;
+    border-bottom: 2px solid #E2E0D9;
+    background: transparent;
+    transition: border-color 0.3s ease;
+}
+
+.generator-input:focus {
+    outline: none;
+    border-bottom-color: #2E4F4F;
+}
+
+/* Button pill style */
+.btn-pill {
+    border-radius: 9999px;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-pill:hover {
+    transform: scale(1.02);
+}
+
+.btn-pill:active {
+    transform: scale(0.98);
+}
+
+/* Loading skeleton */
+.skeleton {
+    background: linear-gradient(90deg, #F0EFEB 25%, #E2E0D9 50%, #F0EFEB 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+/* Quote decoration */
+.quote-decoration::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    line-height: 1;
+    color: #CBE4DE;
+    position: absolute;
+    top: -1rem;
+    left: -0.5rem;
+}
+
+/* Navbar styles */
+.nav-link {
+    position: relative;
+    transition: color 0.2s ease;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: #E07A5F;
+    transition: width 0.3s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+    width: 100%;
+}
+
+/* Share button animations */
+.share-btn {
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.share-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Image overlay gradient */
+.image-overlay {
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.6) 100%);
+}
+
+/* Focus mode container */
+.focus-container {
+    min-height: calc(100vh - 80px);
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
-}
-
-.App-link {
-    color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+    align-items: center;
 }
