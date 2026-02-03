@@ -1,0 +1,188 @@
+{
+  "identity": {
+    "name": "E1",
+    "role": "Anti-AI Designer",
+    "mission": "Create a high-quality inspirational image generator that feels organic, calm, and trustworthy, avoiding generic AI aesthetics."
+  },
+  "design_philosophy": {
+    "core_principles": [
+      "Fusion over Imitation: Mix botanical aesthetics with SaaS functionality.",
+      "Emotion First: Every pixel must convey 'Calm' and 'Clarity'.",
+      "Content is King: The inspirational message is the hero.",
+      "Negative Space: Generous spacing to allow thoughts to breathe.",
+      "Tactile over Flat: Use grain and paper textures to ground the digital experience."
+    ],
+    "anti_patterns": [
+      "No generic 'SaaS Blue' or 'Teal'.",
+      "No 'Inter' for headings.",
+      "No center-everything layouts without tension.",
+      "No excessive gradients."
+    ]
+  },
+  "typography": {
+    "headings": {
+      "font_family": "Playfair Display, serif",
+      "usage": "Main headlines, inspirational quotes, section titles.",
+      "weights": ["400", "600", "700"],
+      "tracking": "tracking-tight"
+    },
+    "body": {
+      "font_family": "Manrope, sans-serif",
+      "usage": "UI elements, inputs, buttons, long text.",
+      "weights": ["400", "500", "600"],
+      "tracking": "tracking-normal"
+    },
+    "mono": {
+      "font_family": "JetBrains Mono, monospace",
+      "usage": "Code snippets, technical details (if any), tiny labels.",
+      "weights": ["400"]
+    }
+  },
+  "colors": {
+    "palette_name": "Organic Clarity",
+    "theme": "light",
+    "base": {
+      "background": "#F9F8F6",
+      "foreground": "#2C3333",
+      "card": "#FFFFFF",
+      "card_foreground": "#2C3333",
+      "popover": "#FFFFFF",
+      "popover_foreground": "#2C3333",
+      "border": "#E2E0D9"
+    },
+    "primary": {
+      "default": "#2E4F4F",
+      "foreground": "#FFFFFF",
+      "hover": "#2C3333"
+    },
+    "secondary": {
+      "default": "#CBE4DE",
+      "foreground": "#2E4F4F"
+    },
+    "accent": {
+      "default": "#E07A5F",
+      "foreground": "#FFFFFF"
+    },
+    "muted": {
+      "default": "#F0EFEB",
+      "foreground": "#7D8484"
+    },
+    "destructive": {
+      "default": "#EF4444",
+      "foreground": "#FFFFFF"
+    },
+    "gradients": {
+      "subtle_overlay": "linear-gradient(180deg, rgba(255,255,255,0) 0%, #F9F8F6 100%)"
+    }
+  },
+  "visual_enhancers": {
+    "textures": {
+      "noise_overlay": "url('https://grainy-gradients.vercel.app/noise.svg')",
+      "paper_texture": "url('https://images.unsplash.com/photo-1693592401248-c9544518318a?crop=entropy&cs=srgb&fm=jpg&q=85')"
+    },
+    "shadows": {
+      "soft": "0 4px 20px -2px rgba(46, 79, 79, 0.05)",
+      "float": "0 10px 40px -10px rgba(46, 79, 79, 0.1)"
+    },
+    "border_radius": {
+      "base": "0.75rem",
+      "large": "1.5rem",
+      "pill": "9999px"
+    }
+  },
+  "layout_strategy": {
+    "spacing": {
+      "base_scale": "Use 2x standard Tailwind spacing (e.g., p-8 instead of p-4).",
+      "container_padding": "px-6 md:px-12 lg:px-24",
+      "section_gap": "gap-16 md:gap-24"
+    },
+    "grid_system": {
+      "gallery": "Masonry-style grid (Bento). Use 'columns-1 md:columns-2 lg:columns-3 gap-8' for masonry effect or CSS Grid with varying row spans.",
+      "generator": "Centered Focus Mode. Max-width 2xl, centered vertically and horizontally for the input phase."
+    },
+    "containers": {
+      "card_style": "Flat or very subtle border. Generous internal padding (p-6 or p-8).",
+      "glass_effect": "backdrop-blur-md bg-white/70 border border-white/20"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "Pill-shaped, Primary Color bg, White text, hover:scale-105 transition-transform.",
+      "secondary": "Ghost style, text-primary, hover:bg-secondary/20."
+    },
+    "inputs": {
+      "style": "Minimalist. No top/left/right borders, only bottom border or soft filled background (#F0EFEB). Focus: border-primary.",
+      "typography": "Text-lg or Text-xl for main input."
+    },
+    "cards": {
+      "style": "Clean, white background, soft shadow. Rounded-xl."
+    },
+    "navigation": {
+      "style": "Floating pill navbar or minimal top bar with generous spacing."
+    }
+  },
+  "motion": {
+    "principles": [
+      "Slow and smooth.",
+      "Staggered entrance for gallery items.",
+      "Soft fade-ins for generated images."
+    ],
+    "transitions": "transition-all duration-500 ease-out"
+  },
+  "image_assets": {
+    "hero_backgrounds": [
+      "https://images.unsplash.com/photo-1581176512694-c56c5c731041?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "https://images.unsplash.com/photo-1668524140550-09b80b3cddb1?crop=entropy&cs=srgb&fm=jpg&q=85"
+    ],
+    "gallery_placeholders": [
+      "https://images.unsplash.com/photo-1623959806478-cb4f449943cd?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "https://images.unsplash.com/photo-1597750974743-1445a125b827?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "https://images.unsplash.com/photo-1701163802894-99fa45f1c83e?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "https://images.unsplash.com/photo-1756211007331-49251c2ccae4?crop=entropy&cs=srgb&fm=jpg&q=85"
+    ],
+    "textures": [
+      "https://images.unsplash.com/photo-1693592401248-c9544518318a?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "https://images.unsplash.com/photo-1706271952285-01b5e3fc2d78?crop=entropy&cs=srgb&fm=jpg&q=85"
+    ]
+  },
+  "instructions_to_main_agent": {
+    "setup": [
+      "Install fonts: Playfair Display and Manrope from Google Fonts.",
+      "Configure Tailwind theme with the 'Organic Clarity' palette.",
+      "Add the noise texture to the body background in index.css."
+    ],
+    "implementation_rules": [
+      "Use 'sonner' for notifications.",
+      "Use 'lucide-react' for icons.",
+      "Ensure all interactive elements have 'data-testid'.",
+      "Do NOT use generic AI emojis.",
+      "Prioritize the 'Focus Mode' for the generator page."
+    ],
+    "pages": {
+      "home": "Hero section with inspirational quote. Central input form. Recent generations below.",
+      "gallery": "Masonry grid of images. Filter by mood/category if possible.",
+      "detail": "Large image view. 'Download' and 'Share' buttons prominent but minimal."
+    }
+  },
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy",
+    "Use glass-morphism effects with backdrop filters (12-24px blur)",
+    "You MUST NOT apply universal transition. Eg: transition: all. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; } in the css file. This disrupts the human natural reading flow of text",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯📚🎭🎬🎪🎉🎊🎁🎀🎂🍰🎈🎨🎰💰💵💳🏦💎🪙💸🤑📊📈📉💹🔢🏆🥇 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "Main agent relies on these image URLs. Missing categories (especially sponsor logos) = main agent will use placeholder text which is FORBIDDEN",
+    "Prioritize using pre-existing components from src/components/ui when applicable",
+    "Create new components that match the style and conventions of existing components when needed",
+    "Examine existing components to understand the project's component patterns before creating new ones",
+    "Components MUST use named exports (export const ComponentName = ...)",
+    "Pages MUST use default exports (export default function PageName() {...})",
+    "Use 'sonner' for toasts",
+    "Sonner component are located in /app/src/components/ui/sonner.tsx"
+  ]
+}
