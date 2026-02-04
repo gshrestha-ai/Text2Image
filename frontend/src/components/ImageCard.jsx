@@ -26,7 +26,6 @@ export const ImageCard = ({ image, onDelete }) => {
       
       // Load the image
       const img = new Image();
-      img.crossOrigin = "anonymous";
       
       await new Promise((resolve, reject) => {
         img.onload = resolve;
@@ -52,7 +51,7 @@ export const ImageCard = ({ image, onDelete }) => {
 
       // Configure text styling
       const fontSize = Math.max(32, Math.min(64, canvas.width / 20));
-      ctx.font = `600 ${fontSize}px 'Playfair Display', Georgia, serif`;
+      ctx.font = `600 ${fontSize}px Georgia, serif`;
       ctx.fillStyle = "#FFFFFF";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -90,14 +89,28 @@ export const ImageCard = ({ image, onDelete }) => {
         ctx.fillText(`"${line}"`, canvas.width / 2, y);
       });
 
-      // Download the final image
-      const link = document.createElement("a");
-      link.href = canvas.toDataURL("image/png");
-      link.download = `inspire-${image.id.slice(0, 8)}.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      toast.success("Image downloaded with text!");
+      // Convert canvas to blob and download
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `inspire-${image.id.slice(0, 8)}.png`;
+          link.style.display = "none";
+          document.body.appendChild(link);
+          link.click();
+          
+          // Cleanup
+          setTimeout(() => {
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+          }, 100);
+          
+          toast.success("Image downloaded!");
+        } else {
+          toast.error("Failed to create image");
+        }
+      }, "image/png");
     } catch (error) {
       console.error("Download error:", error);
       toast.error("Failed to download");
