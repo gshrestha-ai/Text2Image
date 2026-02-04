@@ -94,15 +94,18 @@ async def generate_image(request: ImageGenerateRequest):
         raise HTTPException(status_code=500, detail="API key not configured")
     
     # Build the enhanced prompt for inspirational imagery
-    enhanced_prompt = f"""Create a high-quality inspirational image that visually represents the message: "{request.message}"
+    # IMPORTANT: Do NOT include any text in the image - text will be overlaid programmatically
+    enhanced_prompt = f"""Create a high-quality inspirational background image that visually represents the theme: "{request.message}"
 
 Style: realistic professional photography.
 Scene: calm, meaningful environment that reflects leadership, growth, or clarity.
 Subject: real people in natural, static actions (thinking, walking forward, looking at horizon).
 Mood: uplifting, trustworthy, calm, confident.
 Lighting: soft, warm, natural.
-Composition: clean, minimal, with negative space for text overlay.
-Aspect ratio: 16:9 optimized for social media."""
+Composition: clean, minimal, with large negative space in the center or bottom for text to be added later.
+Aspect ratio: 16:9 optimized for social media.
+
+CRITICAL: Do NOT include any text, words, letters, numbers, or typography in the image. The image should be purely visual with no text elements whatsoever. Leave clean empty space where text can be overlaid later."""
 
     try:
         image_gen = OpenAIImageGeneration(api_key=api_key)

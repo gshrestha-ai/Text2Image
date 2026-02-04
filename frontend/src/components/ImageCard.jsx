@@ -15,17 +15,93 @@ import {
 import { toast } from "sonner";
 
 export const ImageCard = ({ image, onDelete }) => {
-  const handleDownload = (e) => {
+  const handleDownload = async (e) => {
     e.preventDefault();
     e.stopPropagation();
 
-    const link = document.createElement("a");
-    link.href = `data:image/png;base64,${image.image_base64}`;
-    link.download = `inspire-${image.id.slice(0, 8)}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Image downloaded!");
+    try {
+      // Create canvas to overlay text on image
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      
+      // Load the image
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = `data:image/png;base64,${image.image_base64}`;
+      });
+
+      // Set canvas size to image size
+      canvas.width = img.width;
+      canvas.height = img.height;
+
+      // Draw the image
+      ctx.drawImage(img, 0, 0);
+
+      // Add semi-transparent overlay at bottom for text readability
+      const overlayHeight = canvas.height * 0.35;
+      const gradient = ctx.createLinearGradient(0, canvas.height - overlayHeight, 0, canvas.height);
+      gradient.addColorStop(0, "rgba(0, 0, 0, 0)");
+      gradient.addColorStop(0.3, "rgba(0, 0, 0, 0.4)");
+      gradient.addColorStop(1, "rgba(0, 0, 0, 0.7)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, canvas.height - overlayHeight, canvas.width, overlayHeight);
+
+      // Configure text styling
+      const fontSize = Math.max(32, Math.min(64, canvas.width / 20));
+      ctx.font = `600 ${fontSize}px 'Playfair Display', Georgia, serif`;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      // Word wrap the message
+      const maxWidth = canvas.width * 0.85;
+      const words = image.message.split(" ");
+      const lines = [];
+      let currentLine = "";
+
+      for (const word of words) {
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && currentLine) {
+          lines.push(currentLine);
+          currentLine = word;
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+
+      // Draw text with shadow
+      const lineHeight = fontSize * 1.3;
+      const totalTextHeight = lines.length * lineHeight;
+      const startY = canvas.height - (overlayHeight * 0.5) - (totalTextHeight / 2) + (lineHeight / 2);
+
+      ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 2;
+
+      lines.forEach((line, index) => {
+        const y = startY + (index * lineHeight);
+        ctx.fillText(`"${line}"`, canvas.width / 2, y);
+      });
+
+      // Download the final image
+      const link = document.createElement("a");
+      link.href = canvas.toDataURL("image/png");
+      link.download = `inspire-${image.id.slice(0, 8)}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success("Image downloaded with text!");
+    } catch (error) {
+      console.error("Download error:", error);
+      toast.error("Failed to download");
+    }
   };
 
   const formatDate = (dateString) => {
@@ -41,7 +117,7 @@ export const ImageCard = ({ image, onDelete }) => {
       className="image-card bg-white rounded-xl overflow-hidden shadow-soft group"
       data-testid={`image-card-${image.id}`}
     >
-      {/* Image Container */}
+      {/* Image Container with Text Overlay */}
       <Link to={`/image/${image.id}`} className="block relative">
         <img
           src={`data:image/png;base64,${image.image_base64}`}
@@ -50,10 +126,22 @@ export const ImageCard = ({ image, onDelete }) => {
           loading="lazy"
         />
         
+        {/* Text Overlay */}
+        <div className="absolute inset-0 flex items-end pointer-events-none">
+          <div className="w-full bg-gradient-to-t from-black/70 via-black/30 to-transparent p-4 pt-16">
+            <p 
+              className="font-heading text-white text-sm sm:text-base text-center leading-snug drop-shadow-md line-clamp-3"
+              style={{ textShadow: "1px 1px 4px rgba(0,0,0,0.5)" }}
+            >
+              "{image.message}"
+            </p>
+          </div>
+        </div>
+        
         {/* Hover Overlay */}
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
-          <div className="flex items-center gap-2 text-white">
-            <ExternalLink className="w-5 h-5" />
+        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+          <div className="flex items-center gap-2 text-white bg-black/50 px-4 py-2 rounded-full">
+            <ExternalLink className="w-4 h-4" />
             <span className="font-body text-sm font-medium">View Details</span>
           </div>
         </div>

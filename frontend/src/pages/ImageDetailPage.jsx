@@ -60,16 +60,92 @@ export default function ImageDetailPage() {
     fetchImage();
   }, [id, navigate]);
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!image) return;
 
-    const link = document.createElement("a");
-    link.href = `data:image/png;base64,${image.image_base64}`;
-    link.download = `inspire-${image.id.slice(0, 8)}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Image downloaded!");
+    try {
+      // Create canvas to overlay text on image
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      
+      // Load the image
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = `data:image/png;base64,${image.image_base64}`;
+      });
+
+      // Set canvas size to image size
+      canvas.width = img.width;
+      canvas.height = img.height;
+
+      // Draw the image
+      ctx.drawImage(img, 0, 0);
+
+      // Add semi-transparent overlay at bottom for text readability
+      const overlayHeight = canvas.height * 0.35;
+      const gradient = ctx.createLinearGradient(0, canvas.height - overlayHeight, 0, canvas.height);
+      gradient.addColorStop(0, "rgba(0, 0, 0, 0)");
+      gradient.addColorStop(0.3, "rgba(0, 0, 0, 0.4)");
+      gradient.addColorStop(1, "rgba(0, 0, 0, 0.7)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, canvas.height - overlayHeight, canvas.width, overlayHeight);
+
+      // Configure text styling
+      const fontSize = Math.max(32, Math.min(64, canvas.width / 20));
+      ctx.font = `600 ${fontSize}px 'Playfair Display', Georgia, serif`;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      // Word wrap the message
+      const maxWidth = canvas.width * 0.85;
+      const words = image.message.split(" ");
+      const lines = [];
+      let currentLine = "";
+
+      for (const word of words) {
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && currentLine) {
+          lines.push(currentLine);
+          currentLine = word;
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+
+      // Draw text with shadow
+      const lineHeight = fontSize * 1.3;
+      const totalTextHeight = lines.length * lineHeight;
+      const startY = canvas.height - (overlayHeight * 0.5) - (totalTextHeight / 2) + (lineHeight / 2);
+
+      ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 2;
+
+      lines.forEach((line, index) => {
+        const y = startY + (index * lineHeight);
+        ctx.fillText(`"${line}"`, canvas.width / 2, y);
+      });
+
+      // Download the final image
+      const link = document.createElement("a");
+      link.href = canvas.toDataURL("image/png");
+      link.download = `inspire-${image.id.slice(0, 8)}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success("Image with text overlay downloaded!");
+    } catch (error) {
+      console.error("Download error:", error);
+      toast.error("Failed to download image");
+    }
   };
 
   const handleCopyLink = async () => {
@@ -144,16 +220,31 @@ export default function ImageDetailPage() {
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Image */}
+          {/* Image with Text Overlay Preview */}
           <div className="animate-fade-in-up">
-            <div className="rounded-2xl overflow-hidden shadow-float bg-white">
+            <div className="rounded-2xl overflow-hidden shadow-float bg-white relative">
               <img
                 src={`data:image/png;base64,${image.image_base64}`}
                 alt={image.message}
                 className="w-full h-auto"
                 data-testid="detail-image"
               />
+              {/* Text Overlay Preview */}
+              <div className="absolute inset-0 flex items-end">
+                <div className="w-full bg-gradient-to-t from-black/70 via-black/40 to-transparent p-8 pt-24">
+                  <p 
+                    className="font-heading text-white text-xl sm:text-2xl md:text-3xl text-center leading-relaxed drop-shadow-lg"
+                    style={{ textShadow: "2px 2px 8px rgba(0,0,0,0.5)" }}
+                    data-testid="overlay-text"
+                  >
+                    "{image.message}"
+                  </p>
+                </div>
+              </div>
             </div>
+            <p className="text-sm text-[#7D8484] mt-3 text-center font-body">
+              Preview with text overlay • Download includes the exact message
+            </p>
           </div>
 
           {/* Details */}
