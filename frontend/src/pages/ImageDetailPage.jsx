@@ -10,9 +10,16 @@ import {
   Twitter, 
   Linkedin,
   Facebook,
-  Check
+  Check,
+  Edit3,
+  RotateCcw,
+  Type,
+  Minus,
+  Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Slider } from "@/components/ui/slider";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,12 +49,16 @@ export default function ImageDetailPage() {
   const [image, setImage] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [editableText, setEditableText] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [fontSize, setFontSize] = useState(100); // percentage
 
   useEffect(() => {
     const fetchImage = async () => {
       try {
         const response = await axios.get(`${API}/images/${id}`);
         setImage(response.data);
+        setEditableText(response.data.message);
       } catch (error) {
         console.error("Failed to fetch image:", error);
         toast.error("Image not found");
@@ -94,16 +105,17 @@ export default function ImageDetailPage() {
       ctx.fillStyle = gradient;
       ctx.fillRect(0, canvas.height - overlayHeight, canvas.width, overlayHeight);
 
-      // Configure text styling
-      const fontSize = Math.max(32, Math.min(64, canvas.width / 20));
-      ctx.font = `600 ${fontSize}px 'Playfair Display', Georgia, serif`;
+      // Configure text styling - use editable text and fontSize
+      const baseFontSize = Math.max(32, Math.min(64, canvas.width / 20));
+      const adjustedFontSize = baseFontSize * (fontSize / 100);
+      ctx.font = `600 ${adjustedFontSize}px 'Playfair Display', Georgia, serif`;
       ctx.fillStyle = "#FFFFFF";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // Word wrap the message
+      // Word wrap the editable message
       const maxWidth = canvas.width * 0.85;
-      const words = image.message.split(" ");
+      const words = editableText.split(" ");
       const lines = [];
       let currentLine = "";
 
@@ -120,7 +132,7 @@ export default function ImageDetailPage() {
       if (currentLine) lines.push(currentLine);
 
       // Draw text with shadow
-      const lineHeight = fontSize * 1.3;
+      const lineHeight = adjustedFontSize * 1.3;
       const totalTextHeight = lines.length * lineHeight;
       const startY = canvas.height - (overlayHeight * 0.5) - (totalTextHeight / 2) + (lineHeight / 2);
 
@@ -141,11 +153,17 @@ export default function ImageDetailPage() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      toast.success("Image with text overlay downloaded!");
+      toast.success("Image with custom text downloaded!");
     } catch (error) {
       console.error("Download error:", error);
       toast.error("Failed to download image");
     }
+  };
+
+  const handleResetText = () => {
+    setEditableText(image?.message || "");
+    setFontSize(100);
+    toast.info("Text reset to original");
   };
 
   const handleCopyLink = async () => {
@@ -229,37 +247,109 @@ export default function ImageDetailPage() {
                 className="w-full h-auto"
                 data-testid="detail-image"
               />
-              {/* Text Overlay Preview */}
+              {/* Text Overlay Preview - shows editable text */}
               <div className="absolute inset-0 flex items-end">
                 <div className="w-full bg-gradient-to-t from-black/70 via-black/40 to-transparent p-8 pt-24">
                   <p 
-                    className="font-heading text-white text-xl sm:text-2xl md:text-3xl text-center leading-relaxed drop-shadow-lg"
-                    style={{ textShadow: "2px 2px 8px rgba(0,0,0,0.5)" }}
+                    className="font-heading text-white text-center leading-relaxed drop-shadow-lg"
+                    style={{ 
+                      textShadow: "2px 2px 8px rgba(0,0,0,0.5)",
+                      fontSize: `calc(1.25rem * ${fontSize / 100})`,
+                    }}
                     data-testid="overlay-text"
                   >
-                    "{image.message}"
+                    "{editableText}"
                   </p>
                 </div>
               </div>
             </div>
             <p className="text-sm text-[#7D8484] mt-3 text-center font-body">
-              Preview with text overlay • Download includes the exact message
+              Live preview • Edit the text below
             </p>
           </div>
 
-          {/* Details */}
+          {/* Details & Text Editor */}
           <div className="animate-fade-in-up stagger-2">
-            {/* Message */}
-            <div className="relative mb-8">
-              <div className="quote-decoration">
-                <p className="font-heading text-2xl sm:text-3xl text-[#2C3333] leading-relaxed pl-6" data-testid="detail-message">
-                  {image.message}
-                </p>
+            {/* Text Editor Section */}
+            <div className="bg-white rounded-xl p-6 shadow-soft mb-6" data-testid="text-editor">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Type className="w-5 h-5 text-[#2E4F4F]" />
+                  <h3 className="font-heading text-lg font-semibold text-[#2C3333]">
+                    Edit Text
+                  </h3>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleResetText}
+                  className="text-[#7D8484] hover:text-[#2E4F4F]"
+                  data-testid="reset-text-button"
+                >
+                  <RotateCcw className="w-4 h-4 mr-1" />
+                  Reset
+                </Button>
+              </div>
+              
+              <Textarea
+                value={editableText}
+                onChange={(e) => setEditableText(e.target.value)}
+                placeholder="Enter your inspirational message..."
+                className="w-full min-h-[100px] font-body text-base border-[#E2E0D9] focus:border-[#2E4F4F] focus:ring-[#2E4F4F] resize-none mb-4"
+                maxLength={300}
+                data-testid="edit-text-input"
+              />
+              
+              <div className="flex items-center justify-between text-sm text-[#7D8484] mb-4">
+                <span>{editableText.length}/300 characters</span>
+                {editableText !== image.message && (
+                  <span className="text-[#E07A5F] font-medium flex items-center gap-1">
+                    <Edit3 className="w-3 h-3" />
+                    Modified
+                  </span>
+                )}
+              </div>
+
+              {/* Font Size Slider */}
+              <div className="border-t border-[#E2E0D9] pt-4">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-body text-[#2C3333]">Font Size</span>
+                  <span className="text-sm font-mono text-[#7D8484]">{fontSize}%</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8 border-[#E2E0D9]"
+                    onClick={() => setFontSize(Math.max(50, fontSize - 10))}
+                    data-testid="decrease-font"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </Button>
+                  <Slider
+                    value={[fontSize]}
+                    onValueChange={(value) => setFontSize(value[0])}
+                    min={50}
+                    max={150}
+                    step={5}
+                    className="flex-1"
+                    data-testid="font-size-slider"
+                  />
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8 border-[#E2E0D9]"
+                    onClick={() => setFontSize(Math.min(150, fontSize + 10))}
+                    data-testid="increase-font"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
             </div>
 
             {/* Metadata */}
-            <div className="mb-8">
+            <div className="mb-6">
               <p className="font-body text-sm text-[#7D8484]">
                 Created on {formatDate(image.created_at)}
               </p>
